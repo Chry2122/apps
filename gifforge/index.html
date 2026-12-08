@@ -11,14 +11,14 @@
 video,#out{width:100%;border-radius:12px;background:#000;display:block;max-height:420px;object-fit:contain}
 #out{background:repeating-conic-gradient(var(--border) 0 25%,transparent 0 50%) 0 0/16px 16px}
 .opts{display:flex;flex-direction:column;gap:14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .trim{position:relative;height:34px;margin-top:12px}
 .trim input[type=range]{position:absolute;inset:0;pointer-events:none;background:none;appearance:none;-webkit-appearance:none;height:34px}
 .trim input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:30px;border-radius:6px;background:var(--accent);cursor:ew-resize;border:2px solid #fff}
 .trimbar{position:absolute;left:0;right:0;top:13px;height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border)}
 .trimsel{position:absolute;top:13px;height:8px;border-radius:99px;background:var(--accent);opacity:.55}
 </style>
-<script>window.HELP={"id": "gifforge", "name": "GifForge", "tagline": "Turn videos into GIFs", "desc": "GifForge turns a video clip into a looping GIF you can share in chats, on Reddit or on Discord. You can trim it, change the size and speed, and add a meme caption, all with no watermark.", "steps": ["Drop a video on the box, or click it to choose one.", "Drag the two handles on the trim bar to pick the part you want, and use <b>Preview clip</b> to check it.", "Choose the width, frame rate, speed and an optional caption on the right.", "Click <b>Create GIF</b>, then <b>Download GIF</b>."]};</script>
+<script>window.HELP={"id": "gifforge", "name": "GifForge", "tagline": "Turn videos into GIFs", "desc": "GifForge turns a video clip into a looping GIF you can share in chats, on Reddit or on Discord. You can trim it, change the size and speed, and add a meme caption, all with no watermark.", "steps": ["Drop a video on the box, or click it to choose one.", "Drag the two handles on the trim bar to pick the part you want, and use <b>Preview clip</b> to check it.", "Choose the width, height (the 🔗 lock keeps the video proportions), frame rate, speed and an optional caption on the right.", "Click <b>Create GIF</b>, then <b>Download GIF</b>."]};</script>
 <script src="common.js"></script>
 </head>
 <body>
@@ -35,7 +35,7 @@ video,#out{width:100%;border-radius:12px;background:#000;display:block;max-heigh
     <div class="card hidden" id="vidCard" style="margin-top:16px">
       <div class="row" style="margin-bottom:10px"><h2 style="margin:0;flex:1" id="vTitle"></h2><span class="badge" id="clipLen"></span></div>
       <video id="video" controls playsinline muted></video>
-      <div class="trim"><div class="trimbar"></div><div class="trimsel" id="trimsel"></div><input type="range" id="tA" min="0" step="0.05"><input type="range" id="tB" min="0" step="0.05"></div>
+      <div class="trim"><div class="trimbar"></div><div class="trimsel" id="trimsel"></div><input type="range" class="trim-h" id="tA" min="0" step="0.05"><input type="range" class="trim-h" id="tB" min="0" step="0.05"></div>
       <div class="row muted stat" style="font-size:13px;justify-content:space-between"><span>Start <b id="aLbl"></b></span><button class="btn icon ghost" id="previewBtn">▶ Preview clip</button><span>End <b id="bLbl"></b></span></div>
     </div>
     <div class="card hidden" id="outCard" style="margin-top:16px">
@@ -46,8 +46,18 @@ video,#out{width:100%;border-radius:12px;background:#000;display:block;max-heigh
   </div>
   <div class="card opts">
     <h2 style="margin:0">GIF settings</h2>
-    <label class="field">Width: <span id="wVal"></span><input type="range" id="w" min="160" max="960" step="20" value="480"></label>
-    <label class="field">Frame rate: <span id="fpsVal"></span><input type="range" id="fps" min="5" max="30" value="12"></label>
+    <div class="dim-grid">
+      <div class="dims">
+      <div class="ctl"><div class="ctl-head"><span class="lbl">Width</span><span class="ctl-val"><input type="text" id="wNum" aria-label="Width in pixels"><span class="unit">px</span></span></div>
+        <input type="range" id="w" min="50" max="1920" step="1" value="480" aria-label="Width slider"><span class="hint" id="wHint"></span></div>
+      <div class="ctl"><div class="ctl-head"><span class="lbl">Height</span><span class="ctl-val"><input type="text" id="hNum" aria-label="Height in pixels"><span class="unit">px</span></span></div>
+        <input type="range" id="h" min="50" max="1920" step="1" value="270" aria-label="Height slider"><span class="hint" id="hHint"></span></div>
+      </div>
+      <button type="button" class="lock on" id="lock" title="Keep aspect ratio" aria-label="Keep aspect ratio" aria-pressed="true">🔗</button>
+    </div>
+    <label class="check"><input type="checkbox" id="allowUp"> Allow enlarging beyond the video size</label>
+    <div class="ctl"><div class="ctl-head"><span class="lbl">Frame rate</span><span class="ctl-val"><input type="text" id="fpsNum" value="12" aria-label="Frames per second"><span class="unit">fps</span></span></div>
+      <input type="range" id="fps" min="1" max="30" value="12" aria-label="Frame rate slider"><span class="hint">1–30 fps</span></div>
     <div class="two">
       <label class="field">Speed<select id="spd"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
       <label class="field">Colours<select id="colors"><option value="64">64 (smaller)</option><option value="128">128</option><option value="256" selected>256 (best)</option></select></label>

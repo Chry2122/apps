@@ -1,4 +1,7 @@
 const $=id=>document.getElementById(id);
+const fadeInBox=U.numberBox($('fadeIn'),{min:0,max:60,decimals:1});
+const fadeOutBox=U.numberBox($('fadeOut'),{min:0,max:60,decimals:1});
+const joinGapBox=U.numberBox($('joinGap'),{min:0.1,max:60,decimals:1});
 const RATE=44100;
 let actx=null;const ctx=()=>actx||(actx=new AudioContext({sampleRate:RATE}));
 const decode=async f=>ctx().decodeAudioData(await f.arrayBuffer());
@@ -78,7 +81,7 @@ $('cutBtn').onclick=async()=>{
   try{
     const a=Math.round(selA*RATE),z=Math.round(selB*RATE);
     const chs=toChannels(buf).map(c=>{if(mode==='keep')return c.slice(a,z);const o=new Float32Array(c.length-(z-a));o.set(c.subarray(0,a));o.set(c.subarray(z),a);return o});
-    applyFades(chs,+$('fadeIn').value||0,+$('fadeOut').value||0);
+    [fadeInBox,fadeOutBox].forEach(b=>b.commit());applyFades(chs,fadeInBox.value,fadeOutBox.value);
     const f=$('cutFmt').value,blob=await encode(chs,f,+$('cutBr').value,$('cutBar'));
     const name=`${U.baseName(cutFile.name)}-${mode==='keep'?'cut':'edited'}.${f}`;U.download(blob,name);
     $('cutStat').textContent=`Saved ${name} · ${fmt(chs[0].length/RATE)} · ${U.bytes(blob.size)}`;U.toast('Exported');
@@ -107,7 +110,7 @@ $('joinGapMode').onchange=()=>$('gapRow').classList.toggle('hidden',$('joinGapMo
 $('joinBtn').onclick=async()=>{
   const b=$('joinBtn');b.disabled=true;b.textContent='Joining…';
   try{
-    const gm=$('joinGapMode').value,g=Math.round((+$('joinGap').value||0)*RATE),nc=Math.max(...tracks.map(t=>Math.min(2,t.buf.numberOfChannels)));
+    joinGapBox.commit();const gm=$('joinGapMode').value,g=Math.round(joinGapBox.value*RATE),nc=Math.max(...tracks.map(t=>Math.min(2,t.buf.numberOfChannels)));
     const gap=gm==='gap'?g:0,xf=gm==='xfade'?g:0;
     let total=0;tracks.forEach((t,i)=>{total+=t.buf.length;if(i)total+=gap-Math.min(xf,t.buf.length,tracks[i-1].buf.length)});
     const out=Array.from({length:nc},()=>new Float32Array(total));let pos=0;

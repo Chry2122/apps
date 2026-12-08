@@ -16,7 +16,7 @@ main{max-width:1240px}
 #title{font-size:18px;font-weight:650;width:100%;background:transparent;border:0;padding:4px 0;margin-bottom:8px}
 #editor{width:100%;min-height:440px;resize:vertical;font-size:16px;line-height:1.6}
 .opts{display:flex;flex-direction:column;gap:14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .swatches{display:flex;gap:8px}.swatches button{width:34px;height:34px;border-radius:9px;border:2px solid var(--border);cursor:pointer;font-weight:800}
 .swatches button.active{border-color:var(--accent)}
 #prompter{position:fixed;inset:0;z-index:100;overflow:hidden;display:none}

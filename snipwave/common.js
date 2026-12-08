@@ -86,3 +86,60 @@ window.U={
   function init(){build();let seen=null;try{seen=localStorage.getItem(KEY)}catch{}if(!seen)open()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+// ---------- Styled range sliders: filled track ----------
+(function(){
+  const paint=r=>{const mn=+r.min||0,mx=r.max===''?100:+r.max;const p=mx>mn?((+r.value-mn)/(mx-mn))*100:0;r.style.setProperty('--p',Math.max(0,Math.min(100,p))+'%')};
+  const all=()=>document.querySelectorAll('input[type=range]:not(.trim-h)').forEach(paint);
+  document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('input[type=range]'))paint(e.target)},true);
+  const init=()=>{all();new MutationObserver(all).observe(document.body,{attributes:true,subtree:true,attributeFilter:['min','max','value']})};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  window.U.paintRanges=all;
+})();
+
+// ---------- Robust typeable number box ----------
+// U.numberBox(el, {min, max, decimals, onCommit(value)})  -> {value, set(v), commit(), refresh()}
+// min/max can be functions. While typing, the text is never rewritten. On blur/Enter the value is
+// rounded and clamped; empty or invalid text goes back to the last valid value.
+window.U.numberBox=function(el,o){
+  const dec=o.decimals||0;
+  const getMin=()=>typeof o.min==='function'?o.min():(o.min??-Infinity);
+  const getMax=()=>typeof o.max==='function'?o.max():(o.max??Infinity);
+  const round=v=>{const f=Math.pow(10,dec);return Math.round(v*f)/f};
+  const fmt=v=>dec?String(round(v))+'':String(Math.round(v));
+  let last=parseFloat(el.value);if(!isFinite(last))last=Math.max(getMin(),0);if(!isFinite(last))last=0;
+  last=round(Math.min(getMax(),Math.max(getMin(),last)));el.value=fmt(last);
+  const pattern=()=>dec?/^(\d+(\.\d*)?|\.\d+)$/:/^\d+$/;
+  const clean=s=>{s=String(s).replace(/,/g,'.').replace(dec?/[^0-9.]/g:/[^0-9]/g,'');if(dec){const i=s.indexOf('.');if(i>=0)s=s.slice(0,i+1)+s.slice(i+1).replace(/\./g,'')}return s};
+  const current=()=>{const t=el.value.trim();return pattern().test(t)?parseFloat(t):NaN};
+  function write(v,notify){v=round(Math.min(getMax(),Math.max(getMin(),v)));const changed=v!==last;last=v;
+    if(document.activeElement!==el||notify)el.value=fmt(v); // never rewrite text while the user is typing
+    el.classList.remove('bad');if(notify&&changed&&o.onCommit)o.onCommit(v)}
+  function reclamp(){const c=round(Math.min(getMax(),Math.max(getMin(),last)));if(c!==last){last=c;if(document.activeElement!==el)el.value=fmt(c);o.onCommit&&o.onCommit(c,true)}}
+  function commit(){const v=current();if(isNaN(v)){el.value=fmt(last);el.classList.remove('bad');return}write(v,true)}
+  el.type='text';el.inputMode=dec?'decimal':'numeric';el.autocomplete='off';el.classList.add('num');
+  el.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Enter'){e.preventDefault();commit();el.select();return}
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();commit();const st=o.step||(dec?0.1:1);write(last+(e.key==='ArrowUp'?st:-st),true);return}
+    if(e.key.length===1){
+      const ok=/\d/.test(e.key)||(dec&&(e.key==='.'||e.key===','));
+      if(!ok){e.preventDefault();return}
+      if(dec&&(e.key==='.'||e.key===',')&&el.value.includes('.')&&el.selectionStart===el.selectionEnd)e.preventDefault();
+    }
+  });
+  el.addEventListener('paste',e=>{e.preventDefault();const t=clean((e.clipboardData||window.clipboardData).getData('text').trim());if(!t)return;
+    const s=el.selectionStart,en=el.selectionEnd;el.value=clean(el.value.slice(0,s)+t+el.value.slice(en));el.dispatchEvent(new Event('input',{bubbles:true}))});
+  el.addEventListener('input',()=>{const c=clean(el.value);if(c!==el.value){const pos=el.selectionStart-(el.value.length-c.length);el.value=c;try{el.setSelectionRange(pos,pos)}catch{}}
+    const v=current();el.classList.toggle('bad',el.value.trim()!==''&&(isNaN(v)||v<getMin()||v>getMax()))});
+  el.addEventListener('blur',commit);
+  el.addEventListener('wheel',e=>{if(document.activeElement!==el)return;e.preventDefault();commit();const st=o.step||(dec?0.1:1);write(last+(e.deltaY<0?st:-st),true)},{passive:false});
+  return {get value(){return last},set(v,notify){write(v,!!notify)},commit,reclamp};
+};
+// Link a range slider with a number box (two-way)
+window.U.sliderNumber=(range,box,o={})=>{
+  if(box.value.trim()===''&&range.value!=='')box.value=range.value;
+  const nb=U.numberBox(box,Object.assign({},o,{onCommit:v=>{range.value=v;U.paintRanges();o.onCommit&&o.onCommit(v)}}));
+  range.addEventListener('input',()=>{nb.set(+range.value);o.onCommit&&o.onCommit(nb.value)});
+  return nb;
+};

@@ -11,7 +11,7 @@
 .wavewrap{position:relative;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;touch-action:none;cursor:ew-resize}
 #wave{display:block;width:100%;height:180px}
 .times{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opts{display:flex;flex-direction:column;gap:14px}
 .seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
 .seg button{border:0;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:600;padding:7px 12px;cursor:pointer}
@@ -50,7 +50,7 @@
       <div class="card opts">
         <h2 style="margin:0">Cut</h2>
         <div class="seg" id="cutMode"><button class="active" data-m="keep">Keep selection</button><button data-m="remove">Remove selection</button></div>
-        <div class="two"><label class="field">Fade in (s)<input type="number" id="fadeIn" value="0" min="0" step="0.1"></label><label class="field">Fade out (s)<input type="number" id="fadeOut" value="0" min="0" step="0.1"></label></div>
+        <div class="two"><label class="field">Fade in (s)<input type="text" id="fadeIn" value="0"><span class="hint">0–60 s</span></label><label class="field">Fade out (s)<input type="text" id="fadeOut" value="0"><span class="hint">0–60 s</span></label></div>
         <h2 style="margin:4px 0 0">Export</h2>
         <div class="two"><label class="field">Format<select id="cutFmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select></label>
         <label class="field">MP3 quality<select id="cutBr"><option>128</option><option selected>192</option><option>320</option></select></label></div>
@@ -74,7 +74,7 @@
       <div class="card opts">
         <h2 style="margin:0">Join</h2>
         <label class="field">Between tracks<select id="joinGapMode"><option value="none">Back to back</option><option value="gap">Silence gap</option><option value="xfade">Crossfade</option></select></label>
-        <label class="field hidden" id="gapRow">Seconds<input type="number" id="joinGap" value="1" min="0.1" step="0.1"></label>
+        <label class="field hidden" id="gapRow">Seconds<input type="text" id="joinGap" value="1"><span class="hint">0.1–60 s</span></label>
         <div class="two"><label class="field">Format<select id="joinFmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select></label>
         <label class="field">MP3 quality<select id="joinBr"><option>128</option><option selected>192</option><option>320</option></select></label></div>
         <label class="field">File name<input type="text" id="joinName" value="joined"></label>

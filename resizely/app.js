@@ -9,10 +9,15 @@ function syncUI(){
   const m=$('mode').value;
   $('dimRow').classList.toggle('hidden',m==='percent'||m==='none');
   $('w').parentElement.classList.toggle('hidden',m==='height');$('h').parentElement.classList.toggle('hidden',m==='width');
-  $('pctRow').classList.toggle('hidden',m!=='percent');$('pctVal').textContent=$('pct').value+'%';
-  $('qRow').classList.toggle('hidden',$('fmt').value==='image/png');$('qVal').textContent=$('q').value;
+  $('pctRow').classList.toggle('hidden',m!=='percent');
+  $('qRow').classList.toggle('hidden',$('fmt').value==='image/png');
 }
 fields.forEach(f=>$(f).addEventListener('input',()=>{syncUI();persist()}));syncUI();
+// Robust number boxes
+const wBox=U.numberBox($('w'),{min:1,max:10000,onCommit:persist});
+const hBox=U.numberBox($('h'),{min:1,max:10000,onCommit:persist});
+const pctBox=U.sliderNumber($('pct'),$('pctNum'),{min:5,max:200,onCommit:()=>{syncUI();persist()}});
+const qBox=U.sliderNumber($('q'),$('qNum'),{min:30,max:100,onCommit:persist});
 
 async function add(files){
   for(const f of files){
@@ -34,9 +39,9 @@ $('clear').onclick=()=>{imgs.forEach(m=>URL.revokeObjectURL(m.url));imgs=[];rend
 U.dropZone($('drop'),$('input'),add);
 
 function target(w,h){
-  const m=$('mode').value,W=+$('w').value||w,H=+$('h').value||h,noUp=$('noUp').checked;
+  const m=$('mode').value,W=wBox.value||w,H=hBox.value||h,noUp=$('noUp').checked;
   let s=1;
-  if(m==='fit')s=Math.min(W/w,H/h);else if(m==='width')s=W/w;else if(m==='height')s=H/h;else if(m==='percent')s=(+$('pct').value)/100;
+  if(m==='fit')s=Math.min(W/w,H/h);else if(m==='width')s=W/w;else if(m==='height')s=H/h;else if(m==='percent')s=pctBox.value/100;
   if(noUp&&s>1)s=1;
   return [Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))];
 }
@@ -52,11 +57,12 @@ async function process(m,i){
   let src=bmp,sw=bmp.width,sh=bmp.height;
   while(sw/2>tw&&sh/2>th){const t=new OffscreenCanvas(Math.round(sw/2),Math.round(sh/2));const tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(src,0,0,t.width,t.height);src=t;sw=t.width;sh=t.height}
   ctx.drawImage(src,0,0,tw,th);bmp.close();
-  const blob=await c.convertToBlob({type:fmt,quality:(+$('q').value)/100});
+  const blob=await c.convertToBlob({type:fmt,quality:qBox.value/100});
   const name=($('pattern').value||'{name}').replace(/\{name\}/g,U.baseName(m.file.name)).replace(/\{n\}/g,String(i+1)).replace(/\{w\}/g,tw).replace(/\{h\}/g,th).replace(/[\\/:*?"<>|]/g,'_')+'.'+EXT[fmt];
   m.out={w:tw,h:th,size:blob.size,blob,name};
 }
 $('go').onclick=async()=>{
+  [wBox,hBox,pctBox,qBox].forEach(b=>b.commit());
   const go=$('go');go.disabled=true;go.textContent='Processing…';
   let before=0,after=0;
   for(let i=0;i<imgs.length;i++){

@@ -16,7 +16,7 @@
 .th .rm{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:8px;width:26px;height:26px;cursor:pointer}
 .save{color:var(--ok);font-weight:700}
 .opts{display:flex;flex-direction:column;gap:14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 </style>
 <script>window.HELP={"id": "resizely", "name": "Resizely", "tagline": "Resize and convert images in batches", "desc": "Resizely makes photos smaller and converts them to JPG, PNG or WebP, hundreds at a time. It is handy for email, websites and uploads. Hidden photo data such as location is removed.", "steps": ["Drop your images on the box, or click it to choose them.", "On the right, choose a size (for example fit inside 1920×1080) and an output format.", "Adjust the quality slider to balance picture quality and file size.", "Click <b>Process images</b>. Several images are downloaded together as one ZIP file."]};</script>
 <script src="common.js"></script>
@@ -38,12 +38,14 @@
   <div class="card opts">
     <h2 style="margin:0">Resize</h2>
     <label class="field">Mode<select id="mode"><option value="fit">Fit inside width × height</option><option value="width">Set width</option><option value="height">Set height</option><option value="percent">Scale by percent</option><option value="none">Keep original size</option></select></label>
-    <div class="two" id="dimRow"><label class="field">Width (px)<input type="number" id="w" value="1920" min="1"></label><label class="field">Height (px)<input type="number" id="h" value="1080" min="1"></label></div>
-    <label class="field hidden" id="pctRow">Percent: <span id="pctVal">50%</span><input type="range" id="pct" min="5" max="200" value="50"></label>
+    <div class="two" id="dimRow"><label class="field">Width (px)<input type="text" id="w" value="1920"><span class="hint">1–10000 px</span></label><label class="field">Height (px)<input type="text" id="h" value="1080"><span class="hint">1–10000 px</span></label></div>
+    <div class="ctl hidden" id="pctRow"><div class="ctl-head"><span class="lbl">Percent</span><span class="ctl-val"><input type="text" id="pctNum" aria-label="Percent"><span class="unit">%</span></span></div>
+    <input type="range" id="pct" min="5" max="200" value="50" aria-label="Percent slider"><span class="hint">5–200%</span></div>
     <label class="check"><input type="checkbox" id="noUp" checked> Never enlarge small images</label>
     <h2 style="margin:6px 0 0">Convert</h2>
     <label class="field">Format<select id="fmt"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="same">Same as original</option></select></label>
-    <label class="field" id="qRow">Quality: <span id="qVal">82</span><input type="range" id="q" min="30" max="100" value="82"></label>
+    <div class="ctl" id="qRow"><div class="ctl-head"><span class="lbl">Quality</span><span class="ctl-val"><input type="text" id="qNum" aria-label="Quality"></span></div>
+    <input type="range" id="q" min="30" max="100" value="82" aria-label="Quality slider"><span class="hint">30–100 · lower = smaller file</span></div>
     <label class="field">Background for transparent images (JPG)<input type="color" id="bg" value="#ffffff" style="width:100%;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)"></label>
     <label class="field">File names<input type="text" id="pattern" value="{name}-resized"></label>
     <p class="muted" style="font-size:12.5px;margin:-6px 0 0">Use {name}, {n} (number), {w} and {h}. Metadata such as GPS location is removed.</p>
