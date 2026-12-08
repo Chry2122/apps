@@ -1,0 +1,3 @@
+SnipWave uses lamejs (@breezystack/lamejs), an MP3 encoder licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0).
+The library is included unmodified as vendor/lamejs.js and can be replaced by the user.
+Source: https://github.com/zhuker/lamejs  License: https://www.gnu.org/licenses/lgpl-3.0.html

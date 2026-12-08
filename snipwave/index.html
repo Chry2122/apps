@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnipWave – Audio cutter and joiner</title>
+<meta name="description" content="Cut, trim and join audio files offline. Export to MP3 or WAV.">
+<meta name="theme-color" content="#6d5efc">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="common.css">
+<style>
+.wavewrap{position:relative;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;touch-action:none;cursor:ew-resize}
+#wave{display:block;width:100%;height:180px}
+.times{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{display:flex;flex-direction:column;gap:14px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:600;padding:7px 12px;cursor:pointer}
+.seg button.active{background:var(--accent);color:#fff}
+</style>
+<script src="vendor/lamejs.js"></script>
+<script>window.HELP={"id": "snipwave", "name": "SnipWave", "tagline": "Cut and join audio files", "desc": "SnipWave lets you trim a song, cut out a mistake in a recording, make a ringtone, or join several audio files into one. Export as MP3 or WAV.", "steps": ["Drop an audio file on the box to open it on the waveform.", "Drag the two markers to select the part you want, and press <b>Play selection</b> to check it.", "Choose <b>Keep selection</b> or <b>Remove selection</b>, add fades if you like, then click <b>Export audio</b>.", "To join files, open the <b>Join</b> tab, add your tracks, drag them into order and click <b>Join &amp; export</b>."]};</script>
+<script src="common.js"></script>
+</head>
+<body>
+<header class="app-bar"><img src="icons/icon-64.png" alt=""><h1>SnipWave</h1><span class="tag">Audio cutter &amp; joiner</span><span class="spacer"></span>
+<button class="btn icon ghost" id="themeBtn" aria-label="Toggle theme">◐</button></header>
+<main>
+  <div class="tabs"><button class="active" data-tab="cut">Cut &amp; Trim</button><button data-tab="join">Join</button></div>
+
+  <section id="tab-cut">
+    <div class="grid2">
+      <div>
+        <div class="drop" id="cutDrop" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <div class="big">Drop an audio file here</div><div class="small">MP3, WAV, M4A, AAC, OGG, FLAC or Opus</div>
+        </div>
+        <input type="file" id="cutInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" hidden>
+        <div class="card hidden" id="cutCard" style="margin-top:16px">
+          <div class="row" style="margin-bottom:10px"><h2 style="margin:0;flex:1" id="cutTitle"></h2><span class="badge" id="selLen"></span></div>
+          <div class="wavewrap" id="waveWrap"><canvas id="wave"></canvas></div>
+          <div class="times"><span>0:00</span><span id="durLbl"></span></div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="playBtn">▶ Play selection</button>
+            <label class="field" style="flex-direction:row;align-items:center">Start <input type="text" id="startIn" style="width:92px"></label>
+            <label class="field" style="flex-direction:row;align-items:center">End <input type="text" id="endIn" style="width:92px"></label>
+          </div>
+          <p class="muted" style="font-size:12.5px;margin:10px 0 0">Drag on the waveform to move the nearest edge. Times accept seconds or m:ss.s</p>
+        </div>
+      </div>
+      <div class="card opts">
+        <h2 style="margin:0">Cut</h2>
+        <div class="seg" id="cutMode"><button class="active" data-m="keep">Keep selection</button><button data-m="remove">Remove selection</button></div>
+        <div class="two"><label class="field">Fade in (s)<input type="number" id="fadeIn" value="0" min="0" step="0.1"></label><label class="field">Fade out (s)<input type="number" id="fadeOut" value="0" min="0" step="0.1"></label></div>
+        <h2 style="margin:4px 0 0">Export</h2>
+        <div class="two"><label class="field">Format<select id="cutFmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select></label>
+        <label class="field">MP3 quality<select id="cutBr"><option>128</option><option selected>192</option><option>320</option></select></label></div>
+        <div class="progress"><div id="cutBar"></div></div>
+        <button class="btn primary" id="cutBtn" disabled>Export audio</button>
+        <p class="muted stat" id="cutStat" style="font-size:13px;margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-join" class="hidden">
+    <div class="grid2">
+      <div>
+        <div class="drop" id="joinDrop" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+          <div class="big">Drop audio files to join</div><div class="small">Add many at once – drag rows to set the order</div>
+        </div>
+        <input type="file" id="joinInput" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" multiple hidden>
+        <div class="card" style="margin-top:16px"><h2>Tracks <span class="muted" id="joinCount"></span></h2><ul class="list" id="joinList"></ul><div class="empty" id="joinEmpty">No tracks yet.</div></div>
+      </div>
+      <div class="card opts">
+        <h2 style="margin:0">Join</h2>
+        <label class="field">Between tracks<select id="joinGapMode"><option value="none">Back to back</option><option value="gap">Silence gap</option><option value="xfade">Crossfade</option></select></label>
+        <label class="field hidden" id="gapRow">Seconds<input type="number" id="joinGap" value="1" min="0.1" step="0.1"></label>
+        <div class="two"><label class="field">Format<select id="joinFmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select></label>
+        <label class="field">MP3 quality<select id="joinBr"><option>128</option><option selected>192</option><option>320</option></select></label></div>
+        <label class="field">File name<input type="text" id="joinName" value="joined"></label>
+        <div class="progress"><div id="joinBar"></div></div>
+        <button class="btn primary" id="joinBtn" disabled>Join &amp; export</button>
+        <p class="muted stat" id="joinStat" style="font-size:13px;margin:0"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="app-foot">Everything runs on your device – no uploads. · <a href="privacy.html">Privacy</a></footer>
+<script type="module" src="app.js"></script>
+</body></html>

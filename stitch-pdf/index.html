@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stitch PDF – Merge, split and rotate PDFs offline</title>
+<meta name="description" content="Merge, split, rotate and reorder PDF files offline. Nothing is uploaded.">
+<meta name="theme-color" content="#d6334f">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="common.css">
+<style>:root{--accent:#d6334f;--accent-2:#f07a8f}.btn.primary:hover{background:#bf2a44}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:14px}
+.pg{aspect-ratio:3/4;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;user-select:none;position:relative;font-weight:700;transition:border-color .15s}
+.pg .sheet{width:44%;aspect-ratio:3/4;background:var(--surface);border:1px solid var(--border);border-radius:4px;transition:transform .2s}
+.pg.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.pg.sel::after{content:"✓";position:absolute;top:6px;right:8px;color:var(--accent);font-size:13px}
+.pg small{color:var(--muted);font-weight:600}
+</style>
+<script>window.HELP={"id": "stitch-pdf", "name": "Stitch PDF", "tagline": "Merge, split and rotate PDF files", "desc": "Stitch PDF lets you combine several PDF files into one, or pick out, remove and turn pages in a single PDF. It all happens on your computer, with no uploads and no watermark.", "steps": ["Drop your PDF files on the box, or click it to choose them.", "Drag the rows to put the files in the order you want, then click <b>Merge PDFs</b>.", "To work on pages inside one PDF, open the <b>Split &amp; Rotate</b> tab and select pages by clicking them or typing a range like 1-3, 5.", "Then extract, delete or rotate the selected pages, or split every page into separate files."]};</script>
+<script src="common.js"></script>
+</head>
+<body>
+<header class="app-bar"><img src="icons/icon-64.png" alt=""><h1>Stitch PDF</h1><span class="tag">Offline PDF tools</span><span class="spacer"></span>
+<button class="btn icon ghost" id="themeBtn" aria-label="Toggle theme">◐</button></header>
+<main>
+  <div class="tabs" role="tablist">
+    <button class="active" data-tab="merge">Merge</button><button data-tab="pages">Split &amp; Rotate</button>
+  </div>
+
+  <section id="tab-merge">
+    <div class="grid2">
+      <div>
+        <div class="drop" id="mergeDrop" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <div class="big">Drop PDF files here</div><div class="small">or click to choose – add as many as you like</div>
+        </div>
+        <input type="file" id="mergeInput" accept="application/pdf,.pdf" multiple hidden>
+        <div class="card" style="margin-top:16px"><h2>Files to merge <span class="muted" id="mergeCount"></span></h2>
+          <ul class="list" id="mergeList"></ul><div class="empty" id="mergeEmpty">No files yet. Drag to reorder once added.</div></div>
+      </div>
+      <div class="card"><h2>Output</h2>
+        <label class="field">File name<input type="text" id="mergeName" value="merged"></label>
+        <p class="muted" style="font-size:13px">Files are combined top to bottom. Drag rows to change the order.</p>
+        <div class="row"><button class="btn primary" id="mergeBtn" disabled>Merge PDFs</button><button class="btn ghost" id="mergeClear">Clear</button></div>
+        <p class="muted stat" id="mergeStat" style="font-size:13px"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-pages" class="hidden">
+    <div class="grid2">
+      <div>
+        <div class="drop" id="pgDrop" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <div class="big">Drop one PDF here</div><div class="small">to extract, split, delete or rotate pages</div>
+        </div>
+        <input type="file" id="pgInput" accept="application/pdf,.pdf" hidden>
+        <div class="card hidden" id="pgCard" style="margin-top:16px">
+          <div class="row"><h2 style="margin:0;flex:1" id="pgTitle"></h2>
+            <button class="btn icon" id="selAll">Select all</button><button class="btn icon" id="selNone">Clear selection</button></div>
+          <div class="pages" id="pages"></div>
+        </div>
+      </div>
+      <div class="card"><h2>Pages</h2>
+        <label class="field">Select by range<input type="text" id="range" placeholder="e.g. 1-3, 5, 8-10"></label>
+        <p class="muted" style="font-size:13px;margin:6px 0 14px">Click pages to select them. <span id="selInfo" class="badge">0 selected</span></p>
+        <div class="row" style="margin-bottom:10px"><button class="btn" id="rotL" title="Rotate selected left">⟲ Rotate left</button><button class="btn" id="rotR" title="Rotate selected right">⟳ Rotate right</button></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn primary" id="extractBtn">Extract selected to new PDF</button>
+          <button class="btn" id="deleteBtn">Save without selected pages</button>
+          <button class="btn" id="splitBtn">Split every page (ZIP)</button>
+          <button class="btn" id="saveRotBtn">Save with rotations</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="app-foot">Everything runs on your device – no uploads. · <a href="privacy.html">Privacy</a></footer>
+<script type="module" src="app.js"></script>
+</body></html>

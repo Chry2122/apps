@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resizely – Batch image resizer and converter</title>
+<meta name="description" content="Batch resize, compress and convert images (JPG, PNG, WebP) offline.">
+<meta name="theme-color" content="#0ea5a0">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="common.css">
+<style>:root{--accent:#0d9488;--accent-2:#2dd4bf}.btn.primary:hover{background:#0b7f75}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.th{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:relative}
+.th img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:repeating-conic-gradient(var(--border) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.th .info{padding:8px 10px;font-size:12.5px}
+.th .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.th .rm{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:8px;width:26px;height:26px;cursor:pointer}
+.save{color:var(--ok);font-weight:700}
+.opts{display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<script>window.HELP={"id": "resizely", "name": "Resizely", "tagline": "Resize and convert images in batches", "desc": "Resizely makes photos smaller and converts them to JPG, PNG or WebP, hundreds at a time. It is handy for email, websites and uploads. Hidden photo data such as location is removed.", "steps": ["Drop your images on the box, or click it to choose them.", "On the right, choose a size (for example fit inside 1920×1080) and an output format.", "Adjust the quality slider to balance picture quality and file size.", "Click <b>Process images</b>. Several images are downloaded together as one ZIP file."]};</script>
+<script src="common.js"></script>
+</head>
+<body>
+<header class="app-bar"><img src="icons/icon-64.png" alt=""><h1>Resizely</h1><span class="tag">Batch image resizer</span><span class="spacer"></span>
+<button class="btn icon ghost" id="themeBtn" aria-label="Toggle theme">◐</button></header>
+<main>
+<div class="grid2">
+  <div>
+    <div class="drop" id="drop" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="15.5" cy="9" r="1.6"/><path d="m4 18 5-6 4 4 2.5-2.5L20 18"/></svg>
+      <div class="big">Drop images here</div><div class="small">JPG, PNG, WebP, GIF, BMP or AVIF – batches of hundreds are fine</div>
+    </div>
+    <input type="file" id="input" accept="image/*" multiple hidden>
+    <div class="card" style="margin-top:16px"><div class="row" style="margin-bottom:12px"><h2 style="margin:0;flex:1">Images <span class="muted" id="count"></span></h2><button class="btn icon ghost" id="clear">Clear all</button></div>
+      <div class="thumbs" id="thumbs"></div><div class="empty" id="empty">Add some images to get started.</div></div>
+  </div>
+  <div class="card opts">
+    <h2 style="margin:0">Resize</h2>
+    <label class="field">Mode<select id="mode"><option value="fit">Fit inside width × height</option><option value="width">Set width</option><option value="height">Set height</option><option value="percent">Scale by percent</option><option value="none">Keep original size</option></select></label>
+    <div class="two" id="dimRow"><label class="field">Width (px)<input type="number" id="w" value="1920" min="1"></label><label class="field">Height (px)<input type="number" id="h" value="1080" min="1"></label></div>
+    <label class="field hidden" id="pctRow">Percent: <span id="pctVal">50%</span><input type="range" id="pct" min="5" max="200" value="50"></label>
+    <label class="check"><input type="checkbox" id="noUp" checked> Never enlarge small images</label>
+    <h2 style="margin:6px 0 0">Convert</h2>
+    <label class="field">Format<select id="fmt"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="same">Same as original</option></select></label>
+    <label class="field" id="qRow">Quality: <span id="qVal">82</span><input type="range" id="q" min="30" max="100" value="82"></label>
+    <label class="field">Background for transparent images (JPG)<input type="color" id="bg" value="#ffffff" style="width:100%;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)"></label>
+    <label class="field">File names<input type="text" id="pattern" value="{name}-resized"></label>
+    <p class="muted" style="font-size:12.5px;margin:-6px 0 0">Use {name}, {n} (number), {w} and {h}. Metadata such as GPS location is removed.</p>
+    <div class="progress"><div id="bar"></div></div>
+    <button class="btn primary" id="go" disabled>Process images</button>
+    <p class="muted stat" id="stat" style="font-size:13px;margin:0"></p>
+  </div>
+</div>
+</main>
+<footer class="app-foot">Everything runs on your device – no uploads. · <a href="privacy.html">Privacy</a></footer>
+<script type="module" src="app.js"></script>
+</body></html>

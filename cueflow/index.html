@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CueFlow Teleprompter</title>
+<meta name="description" content="A clean, distraction-free teleprompter for creators, speakers and presenters.">
+<meta name="theme-color" content="#ef8a0c">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="common.css">
+<style>:root{--accent:#e8770b;--accent-2:#fbbf24}.btn.primary:hover{background:#cf6a08}
+main{max-width:1240px}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:1000px){.layout{grid-template-columns:1fr}}
+.scripts li{cursor:pointer;padding:8px 10px}
+.scripts li.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+#title{font-size:18px;font-weight:650;width:100%;background:transparent;border:0;padding:4px 0;margin-bottom:8px}
+#editor{width:100%;min-height:440px;resize:vertical;font-size:16px;line-height:1.6}
+.opts{display:flex;flex-direction:column;gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swatches{display:flex;gap:8px}.swatches button{width:34px;height:34px;border-radius:9px;border:2px solid var(--border);cursor:pointer;font-weight:800}
+.swatches button.active{border-color:var(--accent)}
+#prompter{position:fixed;inset:0;z-index:100;overflow:hidden;display:none}
+#prompter.on{display:block}
+#stage{position:absolute;inset:0;overflow:hidden}
+#pText{position:absolute;left:0;right:0;top:0;white-space:pre-wrap;font-weight:600;will-change:transform}
+#pText .pad{height:50vh}
+#guide{position:absolute;left:0;right:0;height:0;border-top:2px solid rgba(232,119,11,.85);pointer-events:none}
+#guide::before{content:"";position:absolute;left:8px;top:-11px;border:10px solid transparent;border-left:16px solid #e8770b}
+#hud{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(20,20,24,.82);color:#fff;padding:8px 12px;border-radius:14px;font-size:14px;transition:opacity .4s;backdrop-filter:blur(6px)}
+#hud .btn{background:rgba(255,255,255,.1);border-color:transparent;color:#fff;padding:6px 12px}
+#hud.fade{opacity:0}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30vh;font-weight:800;color:#e8770b;pointer-events:none}
+kbd{background:var(--surface-2);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:12px;font-family:inherit}
+.keys{font-size:13px;color:var(--muted);display:grid;grid-template-columns:auto 1fr;gap:6px 10px}
+</style>
+<script>window.HELP={"id": "cueflow", "name": "CueFlow Teleprompter", "tagline": "Read your script while looking at the camera", "desc": "CueFlow turns your screen into a teleprompter. Your script scrolls smoothly past an eye-line marker, so you can read naturally while recording videos, streaming or presenting.", "steps": ["Type or paste your script in the editor, or open a .txt file. Your scripts are saved on this PC.", "Set the scroll speed, text size and colours on the right.", "Click <b>Start prompter</b> to go full screen.", "While reading: <b>Space</b> pauses, <b>↑ ↓</b> change the speed, and <b>Esc</b> exits."]};</script>
+<script src="common.js"></script>
+</head>
+<body>
+<header class="app-bar"><img src="icons/icon-64.png" alt=""><h1>CueFlow</h1><span class="tag">Teleprompter</span><span class="spacer"></span>
+<button class="btn icon ghost" id="themeBtn" aria-label="Toggle theme">◐</button></header>
+<main>
+<div class="layout">
+  <div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0;flex:1">Scripts</h2><button class="btn icon" id="newBtn" title="New script">＋</button></div>
+    <ul class="list scripts" id="scripts"></ul>
+    <div class="row" style="margin-top:12px"><button class="btn icon ghost" id="openBtn">Open .txt</button><button class="btn icon ghost" id="saveBtn">Save .txt</button></div>
+    <input type="file" id="fileIn" accept=".txt,.md,text/plain" hidden>
+  </div>
+  <div class="card" id="editCard">
+    <input type="text" id="title" aria-label="Script title">
+    <textarea id="editor" placeholder="Type or paste your script here, or drop a .txt file onto this box."></textarea>
+    <div class="row muted" style="font-size:13px;margin-top:8px"><span id="words" class="stat"></span><span class="spacer" style="flex:1"></span><button class="btn icon ghost" id="delBtn">Delete script</button></div>
+  </div>
+  <div class="card opts">
+    <button class="btn primary" id="startBtn" style="justify-content:center;font-size:16px;padding:12px">▶ Start prompter</button>
+    <label class="field">Speed: <span id="spdVal"></span><input type="range" id="speed" min="1" max="20" value="6"></label>
+    <label class="field">Text size: <span id="sizeVal"></span><input type="range" id="size" min="24" max="140" value="64"></label>
+    <label class="field">Text width: <span id="widthVal"></span><input type="range" id="width" min="40" max="100" value="80"></label>
+    <label class="field">Line spacing<input type="range" id="lh" min="110" max="200" value="140"></label>
+    <div class="two"><label class="check"><input type="checkbox" id="mirrorH"> Mirror ↔</label><label class="check"><input type="checkbox" id="mirrorV"> Flip ↕</label></div>
+    <label class="field">Countdown<select id="countdown"><option value="0">None</option><option value="3" selected>3 seconds</option><option value="5">5 seconds</option></select></label>
+    <label class="field">Colours<div class="swatches" id="swatches"></div></label>
+    <div class="keys"><kbd>Space</kbd><span>Play / pause</span><kbd>↑ ↓</kbd><span>Speed</span><kbd>← →</kbd><span>Jump back / forward</span><kbd>+ −</kbd><span>Text size</span><kbd>Home</kbd><span>Back to start</span><kbd>Esc</kbd><span>Exit</span></div>
+  </div>
+</div>
+</main>
+<div id="prompter"><div id="stage"><div id="pText"></div><div id="guide"></div></div><div id="count"></div>
+  <div id="hud"><button class="btn" id="hPlay">Pause</button><button class="btn" id="hSlow">−</button><span id="hSpeed" class="stat"></span><button class="btn" id="hFast">+</button><span id="hLeft" class="stat" style="min-width:90px;text-align:center"></span><button class="btn" id="hExit">Exit</button></div></div>
+<footer class="app-foot">Your scripts are saved only on this device. · <a href="privacy.html">Privacy</a></footer>
+<script type="module" src="app.js"></script>
+</body></html>

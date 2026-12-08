@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline Windows apps</title>
+<link rel="icon" href="stitch-pdf/favicon.png">
+<link rel="stylesheet" href="stitch-pdf/common.css">
+<script src="stitch-pdf/common.js"></script>
+<style>
+main{max-width:960px}
+.hero{text-align:center;margin:12px 0 28px}
+.hero h2{font-size:28px;margin:0 0 8px}
+.hero p{color:var(--muted);margin:0}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+a.app{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);transition:border-color .15s,transform .1s}
+a.app:hover{border-color:var(--accent-2);transform:translateY(-2px)}
+a.app img{width:64px;height:64px}
+a.app h3{margin:0;font-size:18px}
+a.app p{margin:0;color:var(--muted);font-size:14px;flex:1}
+a.app .open{color:var(--accent);font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<header class="app-bar"><h1>Offline Windows apps</h1><span class="spacer"></span><button class="btn icon ghost" id="themeBtn" aria-label="Toggle theme">◐</button></header>
+<main>
+  <div class="hero"><h2>Simple tools that run on your PC</h2><p>Every app works offline. Your files never leave your device.</p></div>
+  <div class="apps">
+    <a class="app" href="cueflow/"><img src="cueflow/icons/icon-192.png" alt=""><h3>CueFlow Teleprompter</h3><p>A clean, distraction-free teleprompter for creators, speakers and presenters.</p><span class="open">Open CueFlow →</span></a>
+    <a class="app" href="stitch-pdf/"><img src="stitch-pdf/icons/icon-192.png" alt=""><h3>Stitch PDF</h3><p>Merge, split, rotate and reorder PDF files.</p><span class="open">Open Stitch PDF →</span></a>
+    <a class="app" href="snipwave/"><img src="snipwave/icons/icon-192.png" alt=""><h3>SnipWave</h3><p>Cut, trim and join audio files. Export to MP3 or WAV.</p><span class="open">Open SnipWave →</span></a>
+    <a class="app" href="gifforge/"><img src="gifforge/icons/icon-192.png" alt=""><h3>GifForge</h3><p>Turn any video clip into a high-quality GIF, with optional meme captions.</p><span class="open">Open GifForge →</span></a>
+    <a class="app" href="resizely/"><img src="resizely/icons/icon-192.png" alt=""><h3>Resizely</h3><p>Batch resize, compress and convert images to JPG, PNG or WebP.</p><span class="open">Open Resizely →</span></a>
+  </div>
+</main>
+<footer class="app-foot">Made by Christian Licata</footer>
+</body></html>
