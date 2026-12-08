@@ -126,3 +126,9 @@ input[type=range]:not(.trim-h):focus-visible{outline:2px solid var(--accent-2);o
 .dim-grid .lock.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .trim input[type=range].trim-h::-moz-range-thumb{width:14px;height:28px;border-radius:6px;background:var(--accent);border:2px solid #fff}
 .trim input[type=range].trim-h::-moz-range-track{background:transparent}
+
+/* ---- Segmented controls & tab groups: equal segments, even inset ---- */
+.seg,.tabs{display:flex;width:100%;max-width:100%;box-sizing:border-box;padding:4px;gap:4px;align-items:stretch}
+.tabs{width:fit-content;max-width:100%}
+.seg>button,.tabs>button{flex:1 1 0;min-width:0;box-sizing:border-box;border:0;border-radius:7px;padding:7px 8px;text-align:center;line-height:1.2;white-space:normal;overflow-wrap:break-word}
+.tabs>button{flex:0 1 auto;min-width:0;border-radius:8px;padding:7px 16px}
